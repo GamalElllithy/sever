@@ -1,9 +1,25 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
-  theme: { extend: {
-    colors: { pine:'#052E22', emerald2:'#0A4A36', magenta2:'#E4007C', fuchsia2:'#FF2E9A', chrome:'#E8E8EC', ink:'#04120D', acid:'#C8F04A' },
-    fontFamily: { display:['Anton','Archivo','sans-serif'], sans:['Archivo','Helvetica Neue','Arial','sans-serif'] },
-  }},
+  theme: {
+    extend: {
+      colors: {
+        ink: '#0A0A0B',
+        ink2: '#121214',
+        ink3: '#1A1A1D',
+        bone: '#EFE9DE',
+        bonedim: '#9C968C',
+        mag: '#E4007C',
+        maglt: '#FF3E9E',
+      },
+      fontFamily: {
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+        sans: ['"Instrument Sans"', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        mono: ['"DM Mono"', 'ui-monospace', 'monospace'],
+      },
+      maxWidth: { page: '1600px' },
+      transitionTimingFunction: { cut: 'cubic-bezier(.19,1,.22,1)' },
+    },
+  },
   plugins: [],
 }
