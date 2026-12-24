@@ -198,3 +198,9 @@ body {
   .plate img { transition: none; }
   * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---------- the stage ---------- */
+html, body { height: 100%; }
+body { overflow: hidden; }
+.stage { touch-action: none; }
+.stage img { -webkit-user-drag: none; }

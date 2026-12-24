@@ -146,3 +146,104 @@ export const CREDITS: Credit[] = [
   { file: 'obj-boot.jpg', photo: '9397837', photographer: 'Pexels contributor' },
   { file: 'obj-heel.jpg', photo: '27256459', photographer: 'Pexels contributor' },
 ]
+
+/* ------------------------------------------------------------------ */
+/* The issue: seven leaves. The visitor cuts from one to the next.     */
+/* ------------------------------------------------------------------ */
+
+export type Leaf = {
+  id: string
+  num: string
+  label: string
+  kind: 'cover' | 'statement' | 'atelier' | 'campaign' | 'collection' | 'lookbook' | 'fitting'
+  img: string
+  alt: string
+  title: string[]
+  accent?: string
+  body: string
+  meta: string
+}
+
+export const LEAVES: Leaf[] = [
+  {
+    id: 'cover',
+    num: '01',
+    label: 'Cover',
+    kind: 'cover',
+    img: 'images/cover.jpg',
+    alt: 'Studio portrait in black and white: a model in a graphic striped coat, hard light from one side.',
+    title: ['SÉVER'],
+    body: 'Six pieces, one diagonal. Cut once, never adjusted.',
+    meta: 'Issue 01 — The First Cut · AW 26',
+  },
+  {
+    id: 'manifesto',
+    num: '02',
+    label: 'Manifesto',
+    kind: 'statement',
+    img: 'images/portrait-plinth.jpg',
+    alt: 'Black and white portrait: a model resting against a pale plinth in a dark studio.',
+    title: ['We do not', 'decorate.', 'We cut.'],
+    accent: 'cut.',
+    body: 'Every SÉVER piece begins as one diagonal drawn on paper. What the cut removes is the design; what is left has to hold on its own.',
+    meta: 'House note — page 04',
+  },
+  {
+    id: 'atelier',
+    num: '03',
+    label: 'The Cut',
+    kind: 'atelier',
+    img: 'images/atelier-01.jpg',
+    alt: 'Hands marking and cutting black wool on a workbench with shears and pins.',
+    title: ['One line.', 'Then the', 'whole garment.'],
+    body: 'Chalk first, then the steel rule, then the shears. Everything after that is a consequence.',
+    meta: 'Atelier — first fitting',
+  },
+  {
+    id: 'campaign',
+    num: '04',
+    label: 'Campaign',
+    kind: 'campaign',
+    img: 'images/campaign-02.jpg',
+    alt: 'Wide view of a runway hall: a model walking between tall dried-grass installations.',
+    title: ['Shot at the', 'edge of the walk.'],
+    accent: 'edge of the walk.',
+    body: 'The last second backstage, the first second on the runway, and the light that sits between them.',
+    meta: 'Plate 00 — Hall',
+  },
+  {
+    id: 'collection',
+    num: '05',
+    label: 'Cut List',
+    kind: 'collection',
+    img: 'images/p-coat.jpg',
+    alt: 'A camel wool coat hanging from a black arc rail against a pale wall.',
+    title: ['Collection 01', '— six cuts'],
+    accent: '— six cuts',
+    body: 'Concept house, concept prices. Reserve a fitting and the piece is cut to you.',
+    meta: 'Six pieces · nothing is sold online',
+  },
+  {
+    id: 'lookbook',
+    num: '06',
+    label: 'In Motion',
+    kind: 'lookbook',
+    img: 'images/look-01.jpg',
+    alt: 'Runway frame: a model in a beaded gown under a bank of stage lights.',
+    title: ['Ten frames', 'between fittings.'],
+    accent: 'between fittings.',
+    body: 'Backstage, front row, and the seconds nobody photographs.',
+    meta: 'Ten plates — step through them below',
+  },
+  {
+    id: 'fitting',
+    num: '07',
+    label: 'Atelier',
+    kind: 'fitting',
+    img: 'images/studio-01.jpg',
+    alt: 'Two stylists working on a model in a bright studio, rails of clothes behind.',
+    title: ['Reserve', 'a fitting.'],
+    body: 'Two fittings per piece: the first in toile, the second in cloth. Measurements are taken once and kept.',
+    meta: 'Private fittings, by appointment',
+  },
+]
