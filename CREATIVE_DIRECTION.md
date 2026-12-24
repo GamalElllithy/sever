@@ -1,60 +1,47 @@
-# SÉVER — Creative Direction
+# SÉVER — Art direction
 
-## Why ORIEL was rejected (critical self-audit)
-Evidence: `~/workspace/oriel-house/qa/desktop-hero.png`, `desktop-salon.png`.
-- Palette: porcelain/beige ground, graphite text, one vermilion accent — the default
-  "quiet luxury" template. Recognizable as a category, not as a brand.
-- Logo: brand name typed in a spaced serif with a small line icon. No bespoke
-  construction, no memory.
-- Hero: conventional split — text left, image right, two buttons. Competent, forgettable.
-- Products: SVG elevation illustrations in a uniform 4-column card grid. The garments
-  were diagrams, not photography; the most commercial section had the least desire.
-- Sections repeated one grammar (eyebrow, serif headline, grid). Motion was reveals
-  added on top, not a visual idea.
-Verdict: engineering was sound; art direction was generic. Everything visual replaced.
+## What changed and why
+The previous build was a loud identity (pine green, magenta, Anton condensed, AI-generated
+campaign imagery) with one visual idea repeated through every section. Two problems: the
+photography was synthetic, and the page had no editorial grammar — every block was an
+eyebrow, a headline and a grid.
 
-## Three concepts explored
-### A. SÉVER — The Cut (winner)
-Fashion × tailoring violence × graphic design. One diagonal slash cuts logo, type,
-photography, layout, and transitions. Palette: deep pine emerald, saturated magenta,
-chrome, acid punctuation. Monumental condensed type, split-seamless studio photography,
-hard flash. Signature: emerald/magenta split + slash + giant SÉVER.
-### B. NOCTURNE OF GLASS — surreal architecture
-Garments photographed inside impossible glass pavilions at dusk, cobalt/amber,
-reflections as layout device. Beautiful but risks purple/blue AI aesthetics, imagery
-consistency harder, product legibility weaker, mobile crops fragile.
-### C. ARCHIVE OF SKIN — material/ritual
-Extreme fabric macro as environment, oxblood/bone, garments emerging from textile
-landscapes, slow ritual motion. Distinctive, but product presentation and commerce
-clarity suffer; palette drifts toward brown/cream luxury default.
+This build keeps the house (SÉVER, Collection 01, the cut on the diagonal, six pieces,
+fittings only) and replaces the art direction around real photography.
 
-Scoring (1–5): originality A5 B4 C4 · visual impact A5 B4 C3 · identity A5 B3 C4 ·
-photography potential A5 B3 C3 · interaction potential A5 B4 C3 · feasibility A5 B3 C4 ·
-mobile A5 B3 C4. **A wins**: strongest screenshot identity, photography is the layout,
-the slash gives motion/transitions a reason, and commerce stays legible.
+## Direction: the house as a printed issue
+The site reads as Issue 01 of a magazine the house publishes: cover, manifesto spread,
+atelier reportage, campaign plates, a cut list, a lookbook rail, a material page, and an
+appointment page at the back.
 
-## Identity
-- Name: SÉVER — to cut, to sever; severe. The É accent extends into the brand slash.
-- Logo: bespoke angular letterforms hand-built as SVG paths on a grid
-  (`src/Logo.tsx`), magenta slash through the É. Works one-color, favicon is the
-  angular S with slash. Not a typed font.
-- Palette: pine `#052E22`, emerald `#0A4A36`, magenta `#E4007C`, fuchsia `#FF2E9A`,
-  chrome `#E8E8EC`, acid `#C8F04A` (punctuation only). No beige, no cream, no gradient.
-- Type: Anton (monumental condensed display) + Archivo (text/UI). Extreme scale
-  contrast: 19vw hero wordmark vs 11px tracked labels.
-- Photography: one consistent AI-generated concept campaign world — same model type,
-  emerald/magenta/black sculptural tailoring, split seamless, hard flash. Labeled
-  honestly as conceptual imagery in `assets/credits.md`; never presented as a real
-  documented campaign.
-- Composition: diagonal image masks, overlapping giant type, asymmetric 12-col
-  collection with staggered offsets, rotated marquee, outlined ghost words, sections
-  each with distinct grammar (split hero / manifesto / full-bleed campaign / cut-list /
-  horizontal lookbook / magenta fitting room).
-- Motion: GSAP hero timeline (mask unveil, letter rise, slash draw), scroll line
-  reveals, clip-path image unveils, scrub parallax, giant word drift. No 3D: it would
-  decorate, not serve the cut. Reduced-motion path disables choreography.
+- **Palette** ink `#0A0A0B`, bone `#EFE9DE`, magenta `#E4007C` as the only accent. Magenta
+  never fills a large area: it is a rule, an index number, a slash, a link.
+- **Type** Instrument Serif for display (high-contrast, tight, used at 17vw on the cover and
+  1.5rem on a product name), Instrument Sans for text, DM Mono uppercase at 0.22em for every
+  label and caption. The scale contrast between the three is the design.
+- **Photography** 38 licensed photographs, all shown in monochrome, colour returning on hover
+  or focus. That single rule does two jobs: it unifies images from different shoots into one
+  world, and it makes colour an interaction rather than decoration.
+- **The cut** is a layout device, not a logo trick: diagonal clip-paths on plates, a magenta
+  hairline under the wordmark, section rules that run edge to edge, and the É accent extended
+  into a slash in the wordmark.
+- **Motion** one idea, applied consistently: masks rise, plates unveil, one wide plate
+  parallaxes, the progress hairline fills. Everything is disabled under
+  `prefers-reduced-motion`.
+- **Mobile** is designed, not compressed: stacked cover, full-screen menu, lookbook rail that
+  peeks the next plate, 2-up collection grid.
 
-## Critique loop
-Iteration 1 screenshots reviewed against: designer stops? identity unconfusable?
-photography extraordinary? logo memorable? composition unexpected? interactions
-creative? coherence? Changes between iterations are recorded in QA notes in README.
+## Layout grammar per section
+Cover: full-bleed photograph + monumental wordmark over it.
+Manifesto: masked serif statement, one body column, one portrait with a cut corner.
+The Cut: reportage image, numbered process list.
+Campaign: one full-bleed plate with caption over it, then a staggered asymmetric grid.
+Cut List: filters, then a 3-up grid with offset columns.
+In Motion: horizontal rail with numbers and captions.
+Material: four macros, alternating vertical offset.
+Atelier: form on the right, image and statement on the left.
+
+## Honesty
+Fictional house. Prices are part of the concept; nothing is charged, ordered or shipped. The
+form validates and confirms but sends nothing. Photography is licensed concept imagery
+(`assets/credits.md`), not the house's own campaign.
