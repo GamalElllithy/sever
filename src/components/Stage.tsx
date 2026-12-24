@@ -83,14 +83,19 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
   const activeAlt =
     leaf.kind === 'collection' ? `${PRODUCTS[piece].name} — ${PRODUCTS[piece].note}` : leaf.kind === 'lookbook' ? `${PLATES[plate].title} — ${PLATES[plate].cap}` : leaf.alt
 
-  const leftPoly = `polygon(0 0, ${x + 3}% 0, ${x - 3}% 100%, 0 100%)`
-  const rightPoly = `polygon(${x + 3}% 0, 100% 0, 100% 100%, ${x - 3}% 100%)`
+  /* the cut opens as it travels: the deeper the drag, the wider the colour shows */
+  const depth = Math.min(1, Math.abs(x - 50) / 44)
+  const gap = 0.6 + depth * 7.4
+  const shift = depth * 9
+
+  const leftPoly = `polygon(0 0, ${x + gap}% 0, ${x - gap}% 100%, 0 100%)`
+  const rightPoly = `polygon(${x + gap}% 0, 100% 0, 100% 100%, ${x - gap}% 100%)`
 
   const halfStyle = (side: 'l' | 'r'): React.CSSProperties => ({
     clipPath: side === 'l' ? leftPoly : rightPoly,
     transform: flying
       ? `translateX(${side === 'l' ? '-104%' : '104%'}) rotate(${side === 'l' ? '-3deg' : '3deg'})`
-      : `translateX(${side === 'l' ? -Math.abs(x - 50) * 0.18 : Math.abs(x - 50) * 0.18}px)`,
+      : `translateX(${side === 'l' ? -shift : shift}%)`,
     opacity: flying ? 0 : 1,
     transition: flying
       ? `transform ${reduced ? 180 : 620}ms cubic-bezier(.19,1,.22,1), opacity ${reduced ? 180 : 520}ms ease`
@@ -134,14 +139,15 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
         else setX(50)
       }}
     >
-      {/* what lies underneath: colour */}
-      <img
-        key={`bed-${activeImg}`}
-        src={next.img}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+      {/* what lies underneath: the colour world the cut exposes */}
+      <div key={`bed-${activeImg}`} className="absolute inset-0" aria-hidden="true">
+        <img
+          src={next.img}
+          alt=""
+          className="h-full w-full object-cover grayscale contrast-[1.08] brightness-[1.12]"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(155deg,#E4007C_0%,#FF7A2F_58%,#F3E2C6_100%)] opacity-90 mix-blend-color" />
+      </div>
 
       {/* the cloth: monochrome photograph + printed type, split in two */}
       {(['l', 'r'] as const).map((side) => (
@@ -187,9 +193,9 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
 
       {/* the seam */}
       <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <line x1={x + 3} y1="0" x2={x - 3} y2="100" stroke="#E4007C" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        <line x1={x + 3.4} y1="0" x2={x - 2.6} y2="100" stroke="#EFE9DE" strokeOpacity="0.28" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        <line x1={x + 2.6} y1="0" x2={x - 3.4} y2="100" stroke="#000" strokeOpacity="0.5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <line x1={x + 0.4} y1="0" x2={x - 0.4} y2="100" stroke="#E4007C" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <line x1={x + gap} y1="0" x2={x - gap} y2="100" stroke="#EFE9DE" strokeOpacity="0.22" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <line x1={x + gap - 0.5} y1="0" x2={x - gap - 0.5} y2="100" stroke="#000" strokeOpacity="0.45" strokeWidth="1" vectorEffect="non-scaling-stroke" />
       </svg>
 
       {/* ---------- interface, above the cloth ---------- */}
