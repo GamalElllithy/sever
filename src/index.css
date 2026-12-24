@@ -369,3 +369,59 @@ html, body { overscroll-behavior: none; }
   .letter.is-settling { animation: none; }
   .veil { display: none; }
 }
+
+/* ---------- the scrolling page ---------- */
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { overflow-x: hidden; overflow-y: auto; height: auto; }
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+}
+.reveal.is-in { opacity: 1; transform: none; }
+
+/* the cut, as one section */
+.cut-panel {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+  background: var(--ink);
+  --sx: 0;
+  --open: 0.8;
+  contain: paint;
+}
+.cut-bed, .cut-bed img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cut-tint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, rgba(228, 0, 124, 0.86) 0%, rgba(255, 122, 47, 0.72) 58%, rgba(243, 226, 198, 0.5) 100%);
+}
+.cut-half { position: absolute; inset: 0; transition: clip-path var(--dur-3) var(--ease); }
+.cut-half img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.94); }
+.cut-l {
+  clip-path: polygon(0 0, calc((50 + var(--sx) + var(--open)) * 1%) 0, calc((50 + var(--sx) - var(--open)) * 1%) 100%, 0 100%);
+}
+.cut-r {
+  clip-path: polygon(calc((50 + var(--sx) + var(--open)) * 1%) 0, 100% 0, 100% 100%, calc((50 + var(--sx) - var(--open)) * 1%) 100%);
+}
+.cut-seam {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--sx) * 1%), 0, 0);
+  transition: transform var(--dur-3) var(--ease);
+  pointer-events: none;
+}
+.cut-seam::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(228, 0, 124, 0.85), #e4007c 40%, rgba(255, 122, 47, 0.9));
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .cut-half, .cut-seam { transition: none; }
+}
