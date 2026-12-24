@@ -82,16 +82,15 @@ body {
   inset: 0;
   z-index: 80;
   pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
+  opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ---------- photography ---------- */
 .plate img {
   filter: grayscale(1) contrast(1.06);
-  transition: filter 0.9s cubic-bezier(0.19, 1, 0.22, 1),
-    transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+  transition: filter var(--dur-3) var(--ease-out),
+    transform 1.2s var(--ease-out);
   will-change: filter, transform;
 }
 .plate:hover img,
@@ -184,7 +183,7 @@ body {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 .link-u:hover::after,
 .link-u:focus-visible::after {
@@ -204,3 +203,169 @@ html, body { height: 100%; }
 body { overflow: hidden; }
 .stage { touch-action: none; }
 .stage img { -webkit-user-drag: none; }
+
+/* ---------- one motion language ---------- */
+:root {
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 160ms;
+  --dur-2: 320ms;
+  --dur-3: 660ms;
+}
+html, body { overscroll-behavior: none; }
+.stage { --sx: 0; --open: 0.6; --ang: 0deg; contain: strict; }
+@media (max-width: 767px) { .grain { display: none; } }
+.stage button, .stage a, .stage input { transition-timing-function: var(--ease); transition-duration: var(--dur-1); }
+
+.cloth-half {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: opacity var(--dur-2) var(--ease);
+}
+.cloth-half img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.cloth-l {
+  clip-path: polygon(0 0, calc((50 + var(--sx) + var(--open)) * 1%) 0, calc((50 + var(--sx) - var(--open)) * 1%) 100%, 0 100%);
+}
+.cloth-r {
+  clip-path: polygon(calc((50 + var(--sx) + var(--open)) * 1%) 0, 100% 0, 100% 100%, calc((50 + var(--sx) - var(--open)) * 1%) 100%);
+}
+
+.stage.is-flying .cloth-half {
+  opacity: 0;
+  transition: transform var(--dur-3) var(--ease), opacity calc(var(--dur-3) * 0.8) var(--ease);
+}
+.stage.is-flying .cloth-l { transform: translate3d(-116vw, 0, 0) rotate(-2.5deg); }
+.stage.is-flying .cloth-r { transform: translate3d(116vw, 0, 0) rotate(2.5deg); }
+.stage.is-settling .cloth-half { opacity: 0; }
+
+
+.seam, .seam-edge {
+  position: absolute;
+  left: 50%;
+  top: -16%;
+  height: 132%;
+  width: 1px;
+  margin-left: -0.5px;
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+.seam {
+  background: linear-gradient(to bottom, rgba(228, 0, 124, 0.85), #e4007c 34%, rgba(255, 122, 47, 0.9));
+  transform: translate3d(calc(var(--sx) * 1vw), 0, 0) rotate(var(--ang));
+}
+.seam-edge {
+  background: rgba(239, 233, 222, 0.2);
+  transform: translate3d(calc(var(--sx) * 1vw + var(--open) * 1vw), 0, 0) rotate(var(--ang));
+}
+
+@keyframes leafIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.leaf-in { animation: leafIn var(--dur-2) var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cloth-half { transition: opacity 140ms linear; }
+  .stage.is-flying .cloth-half { transition: opacity 140ms linear; }
+  .stage.is-flying .cloth-l { transform: none; }
+  .stage.is-flying .cloth-r { transform: none; }
+  .leaf-in { animation: none; }
+}
+
+/* ---------- moments ---------- */
+.letter { display: inline-block; }
+.letter.is-settling {
+  animation: letterSettle var(--dur-3) var(--ease-out) both;
+  animation-delay: calc(430ms + var(--i) * 65ms);
+}
+@keyframes letterSettle {
+  from {
+    opacity: 0;
+    transform: translate3d(calc((var(--i) - 2) * 22px), calc((var(--i) - 2) * -26px), 0)
+      rotate(calc((var(--i) - 2) * 2.4deg));
+  }
+  to { opacity: 1; transform: none; }
+}
+
+/* the cloth breathes, and gives a little under the pointer */
+.cloth-half img {
+  animation: breathe 19s ease-in-out infinite alternate;
+  translate: calc(var(--px, 0) * 9px) calc(var(--py, 0) * 7px);
+  transition: translate 700ms var(--ease-out);
+}
+@keyframes breathe {
+  from { scale: 1.02; }
+  to { scale: 1.055; }
+}
+.stage .leaf-in { translate: calc(var(--px, 0) * -7px) calc(var(--py, 0) * -5px); transition: translate 900ms var(--ease-out); }
+.stage .seam, .stage .seam-edge { translate: calc(var(--px, 0) * 3px) 0; transition: translate 900ms var(--ease-out); }
+
+/* the cover tearing open */
+.veil { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.veil-half {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #0b0b0c 0%, #101011 60%, #0a0a0b 100%);
+  will-change: transform;
+  animation: tearL 980ms var(--ease) 360ms both;
+}
+.veil-l { clip-path: polygon(0 0, 50% 0, 47% 100%, 0 100%); }
+.veil-r { clip-path: polygon(50% 0, 100% 0, 100% 100%, 47% 100%); animation-name: tearR; }
+.veil-seam {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: linear-gradient(to bottom, rgba(228, 0, 124, 0), #e4007c 40%, rgba(255, 122, 47, 0.9));
+  animation: seamOut 620ms var(--ease) 520ms both;
+}
+@keyframes tearL {
+  to { transform: translate3d(-106vw, 0, 0) rotate(-2.2deg); opacity: 0; }
+}
+@keyframes tearR {
+  to { transform: translate3d(106vw, 0, 0) rotate(2.2deg); opacity: 0; }
+}
+@keyframes seamOut {
+  to { opacity: 0; }
+}
+
+/* one photograph that bleeds past the frame */
+.escape-plate {
+  position: absolute;
+  right: -5vw;
+  top: -8vh;
+  width: min(30vw, 320px);
+  height: 116vh;
+  z-index: 8;
+  overflow: hidden;
+  transform: rotate(-2.4deg);
+  pointer-events: none;
+  border-left: 1px solid rgba(228, 0, 124, 0.5);
+}
+.escape-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+}
+@media (max-width: 767px) {
+  .escape-plate { width: 46vw; right: -12vw; top: -6vh; height: 112vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloth-half img { animation: none; translate: none; scale: 1.02; }
+  .letter.is-settling { animation: none; }
+  .veil { display: none; }
+}

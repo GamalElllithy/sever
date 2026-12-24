@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { LEAVES, PRODUCTS, PLATES, type Leaf } from '../data'
+import { LEAVES, PRODUCTS, PLATES } from '../data'
 import { ArrowRight, ArrowLeft, Heart } from './icons'
 
 type Props = {
@@ -9,19 +9,20 @@ type Props = {
   reduced: boolean
 }
 
-const clamp = (v: number, a = 6, b = 94) => Math.min(b, Math.max(a, v))
+/* x is the seam's offset from centre, in percent of the stage width */
+const clamp = (v: number, a = -44, b = 44) => Math.min(b, Math.max(a, v))
+const THRESH = 12
 
 export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
   const leaf = LEAVES[index]
   const next = LEAVES[(index + 1) % LEAVES.length]
 
   const stage = useRef<HTMLDivElement>(null)
-  const dragging = useRef(false)
-  const startPt = useRef<{ x: number; y: number } | null>(null)
-  const axis = useRef<'none' | 'h'>('none')
+  const M = useRef({ x: 0, target: 0, v: 0, drag: false, flying: false, raf: 0, last: 0, px: 0, pt: 0 })
 
-  const [x, setX] = useState(50)
   const [flying, setFlying] = useState(false)
+  const [intro, setIntro] = useState(true)
+  const firstCover = useRef(true)
   const [piece, setPiece] = useState(0)
   const [plate, setPlate] = useState(0)
   const [wish, setWish] = useState<number[]>([])
@@ -29,29 +30,147 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
   const [sent, setSent] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
-  /* keep the next plate warm */
+  /* one write per frame, transforms only: the browser never lays out during motion */
   useEffect(() => {
-    const img = new Image()
-    img.src = next.img
-  }, [next.img])
+    const t = window.setTimeout(() => {
+      firstCover.current = false
+    }, 2400)
+    return () => clearTimeout(t)
+  }, [])
 
-  useEffect(() => {
-    setPiece(0)
-    setPlate(0)
-  }, [index])
+  const write = () => {
+    const el = stage.current
+    if (!el) return
+    const s = M.current
+    const depth = Math.min(1, Math.abs(s.x) / 44)
+    el.style.setProperty('--sx', s.x.toFixed(3))
+    el.style.setProperty('--open', (0.6 + depth * 7.4).toFixed(3))
+  }
+
+  const tick = (t: number) => {
+    const s = M.current
+    const dt = s.last ? Math.min(50, t - s.last) : 16.7
+    s.last = t
+    const k = dt / 16.7
+    if (s.drag) {
+      /* the seam tracks the pointer within a frame or two */
+      s.x += (s.target - s.x) * Math.min(1, 0.8 * k)
+    } else {
+      /* released: momentum carries it, friction brings it back */
+      s.target *= Math.pow(0.94, k)
+      s.x += (s.target - s.x) * Math.min(1, 0.22 * k)
+    }
+    write()
+    if (s.drag || Math.abs(s.target) > 0.03 || Math.abs(s.x) > 0.03) {
+      s.raf = requestAnimationFrame(tick)
+    } else {
+      s.x = 0
+      s.target = 0
+      s.last = 0
+      s.raf = 0
+      write()
+    }
+  }
+
+  const kick = () => {
+    const s = M.current
+    if (s.raf) return
+    s.last = 0
+    s.raf = requestAnimationFrame(tick)
+  }
+
+  const posFrom = (clientX: number) => {
+    const el = stage.current
+    if (!el) return 0
+    const r = el.getBoundingClientRect()
+    return clamp(((clientX - r.left) / r.width) * 100 - 50)
+  }
+
+  const reset = () => {
+    const s = M.current
+    s.x = 0
+    s.target = 0
+    s.v = 0
+    write()
+  }
 
   const cut = () => {
-    if (flying) return
+    const s = M.current
+    const el = stage.current
+    if (s.flying || !el) return
+    s.flying = true
+    s.drag = false
     setFlying(true)
+    el.classList.remove('is-settling')
+    el.classList.add('is-flying')
     window.setTimeout(
       () => {
         onAdvance()
-        setX(50)
-        setFlying(false)
+        s.x = 0
+        s.target = 0
+        s.v = 0
+        write()
       },
-      reduced ? 180 : 620,
+      reduced ? 90 : 330,
+    )
+    window.setTimeout(
+      () => {
+        el.classList.remove('is-flying')
+        el.classList.add('is-settling')
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            el.classList.remove('is-settling')
+            s.flying = false
+            setFlying(false)
+          }),
+        )
+      },
+      reduced ? 170 : 680,
     )
   }
+
+  const release = () => {
+    const s = M.current
+    if (!s.drag) return
+    s.drag = false
+    const projected = s.x + s.v * 150
+    if (Math.abs(projected) > THRESH) cut()
+    else {
+      s.target = 0
+      s.v = 0
+      kick()
+    }
+  }
+
+  /* the seam's lean, matched to the clipped diagonal at any size */
+  useEffect(() => {
+    const set = () => {
+      const el = stage.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      el.style.setProperty('--ang', ((Math.atan2(0.06 * r.width, r.height) * 180) / Math.PI).toFixed(3) + 'deg')
+    }
+    set()
+    window.addEventListener('resize', set)
+    return () => window.removeEventListener('resize', set)
+  }, [])
+
+  /* scrolling pulls the cloth too: one gesture, inertial, no page jump */
+  useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const s = M.current
+      if (s.flying) return
+      const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY
+      s.target = clamp(s.target + d * 0.09)
+      kick()
+      if (Math.abs(s.target) > 22) cut()
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,101 +183,106 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
         onJump((index - 1 + LEAVES.length) % LEAVES.length)
-        setX(50)
+        reset()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const posFrom = (clientX: number) => {
-    const el = stage.current
-    if (!el) return 50
-    const r = el.getBoundingClientRect()
-    return clamp(((clientX - r.left) / r.width) * 100)
-  }
+  useEffect(() => {
+    setPiece(0)
+    setPlate(0)
+  }, [index])
+
+  /* the cover is cut open once, on arrival */
+  useEffect(() => {
+    const t = window.setTimeout(() => setIntro(false), reduced ? 120 : 1500)
+    return () => clearTimeout(t)
+  }, [reduced])
+
+  /* every page decoded before it is asked for, so nothing lands mid-cut */
+  useEffect(() => {
+    let dead = false
+    const decode = async (urls: string[]) => {
+      for (const u of urls) {
+        if (dead) return
+        const img = new Image()
+        img.src = u
+        try {
+          await img.decode()
+        } catch {
+          /* a failed decode just means the browser will load it normally */
+        }
+      }
+    }
+    decode(LEAVES.map((l) => l.img))
+    const idle = window.setTimeout(() => decode([...PRODUCTS.map((p) => p.img), ...PLATES.map((p) => p.src)]), 1800)
+    return () => {
+      dead = true
+      clearTimeout(idle)
+    }
+  }, [])
 
   const activeImg =
     leaf.kind === 'collection' ? PRODUCTS[piece].img : leaf.kind === 'lookbook' ? PLATES[plate].src : leaf.img
   const activeAlt =
-    leaf.kind === 'collection' ? `${PRODUCTS[piece].name} — ${PRODUCTS[piece].note}` : leaf.kind === 'lookbook' ? `${PLATES[plate].title} — ${PLATES[plate].cap}` : leaf.alt
-
-  /* the cut opens as it travels: the deeper the drag, the wider the colour shows */
-  const depth = Math.min(1, Math.abs(x - 50) / 44)
-  const gap = 0.6 + depth * 7.4
-  const shift = depth * 9
-
-  const leftPoly = `polygon(0 0, ${x + gap}% 0, ${x - gap}% 100%, 0 100%)`
-  const rightPoly = `polygon(${x + gap}% 0, 100% 0, 100% 100%, ${x - gap}% 100%)`
-
-  const halfStyle = (side: 'l' | 'r'): React.CSSProperties => ({
-    clipPath: side === 'l' ? leftPoly : rightPoly,
-    transform: flying
-      ? `translateX(${side === 'l' ? '-104%' : '104%'}) rotate(${side === 'l' ? '-3deg' : '3deg'})`
-      : `translateX(${side === 'l' ? -shift : shift}%)`,
-    opacity: flying ? 0 : 1,
-    transition: flying
-      ? `transform ${reduced ? 180 : 620}ms cubic-bezier(.19,1,.22,1), opacity ${reduced ? 180 : 520}ms ease`
-      : 'none',
-  })
+    leaf.kind === 'collection'
+      ? `${PRODUCTS[piece].name} — ${PRODUCTS[piece].note}`
+      : leaf.kind === 'lookbook'
+        ? `${PLATES[plate].title} — ${PLATES[plate].cap}`
+        : leaf.alt
 
   return (
     <div
       ref={stage}
       className="stage fixed inset-0 select-none overflow-hidden bg-ink"
       onPointerDown={(e) => {
-        if (flying) return
-        dragging.current = true
-        startPt.current = { x: e.clientX, y: e.clientY }
-        if (e.pointerType === 'mouse') {
-          axis.current = 'h'
-          setX(posFrom(e.clientX))
-        }
+        const s = M.current
+        if (s.flying) return
+        s.drag = true
+        s.px = e.clientX
+        s.pt = performance.now()
+        s.v = 0
+        s.target = posFrom(e.clientX)
+        kick()
       }}
       onPointerMove={(e) => {
-        if (!dragging.current || flying) return
-        if (axis.current === 'none' && startPt.current) {
-          const dx = e.clientX - startPt.current.x
-          const dy = e.clientY - startPt.current.y
-          if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy)) axis.current = 'h'
+        const el = stage.current
+        if (el) {
+          el.style.setProperty('--px', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3))
+          el.style.setProperty('--py', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3))
         }
-        if (axis.current === 'h') setX(posFrom(e.clientX))
+        const s = M.current
+        if (!s.drag || s.flying) return
+        const now = performance.now()
+        const nx = posFrom(e.clientX)
+        const dt = Math.max(1, now - s.pt)
+        s.v = s.v * 0.6 + ((nx - s.x) / dt) * 0.4
+        s.pt = now
+        s.px = e.clientX
+        s.target = nx
+        kick()
       }}
-      onPointerUp={() => {
-        if (!dragging.current) return
-        dragging.current = false
-        axis.current = 'none'
-        if (Math.abs(x - 50) > 14) cut()
-        else setX(50)
-      }}
-      onPointerLeave={() => {
-        if (!dragging.current) return
-        dragging.current = false
-        axis.current = 'none'
-        if (Math.abs(x - 50) > 14) cut()
-        else setX(50)
-      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onPointerLeave={release}
     >
-      {/* what lies underneath: the colour world the cut exposes */}
-      <div key={`bed-${activeImg}`} className="absolute inset-0" aria-hidden="true">
-        <img
-          src={next.img}
-          alt=""
-          className="h-full w-full object-cover grayscale contrast-[1.08] brightness-[1.12]"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(155deg,#E4007C_0%,#FF7A2F_58%,#F3E2C6_100%)] opacity-90 mix-blend-color" />
+      {/* what lies beneath: the colour world the cut exposes */}
+      <div key={`bed-${next.img}`} aria-hidden="true" className="absolute inset-0">
+        <img src={next.img} alt="" decoding="async" className="h-full w-full object-cover grayscale" />
+        <div className="absolute inset-0 bg-[linear-gradient(155deg,rgba(228,0,124,0.86)_0%,rgba(255,122,47,0.72)_58%,rgba(243,226,198,0.5)_100%)]" />
       </div>
 
-      {/* the cloth: monochrome photograph + printed type, split in two */}
+      {/* the cloth: one photograph split in two, moved by transform only */}
       {(['l', 'r'] as const).map((side) => (
-        <div key={side} className="absolute inset-0" style={halfStyle(side)} aria-hidden={side === 'r'}>
+        <div key={side} className={`cloth-half cloth-${side} absolute inset-0`} aria-hidden={side === 'r'}>
           <img
             src={activeImg}
             alt={side === 'l' ? activeAlt : ''}
-            className="absolute inset-0 h-full w-full object-cover grayscale contrast-[1.05] brightness-[0.94]"
+            decoding="async"
+            className="h-full w-full object-cover grayscale contrast-[1.05] brightness-[0.94]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-ink/55" />
-
         </div>
       ))}
 
@@ -167,10 +291,21 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
 
       {/* the printed page, above the cloth */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-5 pb-[11.5rem] md:px-10 md:pb-28">
-        <div className="mx-auto max-w-page">
+        <div key={index} className="leaf-in mx-auto max-w-page">
           <p className="mono mb-3 text-mag">{leaf.meta}</p>
           {leaf.kind === 'cover' ? (
-            <h1 className="display leading-[0.8] text-[clamp(3.4rem,17vw,15rem)]">SÉVER</h1>
+            <h1 className="display leading-[0.8] text-[clamp(3.4rem,17vw,15rem)]" aria-label="SÉVER">
+              {'SÉVER'.split('').map((ch, i) => (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className={firstCover.current ? 'letter is-settling' : 'letter'}
+                  style={{ ['--i' as string]: i } as React.CSSProperties}
+                >
+                  {ch}
+                </span>
+              ))}
+            </h1>
           ) : (
             <h1 className="display max-w-[16ch] text-[clamp(2.4rem,7.4vw,6.4rem)] leading-[0.9]">
               {leaf.title.map((line) => (
@@ -191,12 +326,26 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
         </div>
       </div>
 
-      {/* the seam */}
-      <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <line x1={x + 0.4} y1="0" x2={x - 0.4} y2="100" stroke="#E4007C" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        <line x1={x + gap} y1="0" x2={x - gap} y2="100" stroke="#EFE9DE" strokeOpacity="0.22" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        <line x1={x + gap - 0.5} y1="0" x2={x - gap - 0.5} y2="100" stroke="#000" strokeOpacity="0.45" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-      </svg>
+      {/* the seam, and the lit edge of the opening */}
+      <div className="seam" aria-hidden="true" />
+      <div className="seam-edge" aria-hidden="true" />
+
+
+      {/* one photograph that refuses the frame, on the campaign leaf only */}
+      {leaf.kind === 'campaign' && (
+        <figure className="escape-plate" aria-hidden="true">
+          <img src="images/campaign-05.jpg" alt="" />
+        </figure>
+      )}
+
+      {/* the entrance: the cover is cut open */}
+      {intro && (
+        <div className="veil" aria-hidden="true">
+          <div className="veil-half veil-l" />
+          <div className="veil-half veil-r" />
+          <div className="veil-seam" />
+        </div>
+      )}
 
       {/* ---------- interface, above the cloth ---------- */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-4 md:px-10 md:py-6">
@@ -212,7 +361,7 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
       {(leaf.kind === 'collection' || leaf.kind === 'lookbook' || leaf.kind === 'fitting') && (
         <div className="absolute right-4 top-20 z-20 w-[min(88vw,320px)] md:right-10 md:top-24">
           {leaf.kind === 'collection' && (
-            <div className="border border-bone/15 bg-ink/80 p-4 backdrop-blur-md">
+            <div className="border border-bone/15 bg-ink/90 p-4">
               <div className="flex items-baseline justify-between">
                 <p className="mono text-bone">{PRODUCTS[piece].name}</p>
                 <p className="mono text-bone">€{PRODUCTS[piece].price.toLocaleString('en-US')}</p>
@@ -255,7 +404,7 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
           )}
 
           {leaf.kind === 'lookbook' && (
-            <div className="border border-bone/15 bg-ink/80 p-4 backdrop-blur-md">
+            <div className="border border-bone/15 bg-ink/90 p-4">
               <p className="mono text-bone">
                 {PLATES[plate].num} — {PLATES[plate].title}
               </p>
@@ -279,7 +428,7 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
           )}
 
           {leaf.kind === 'fitting' && (
-            <div className="border border-bone/15 bg-ink/85 p-4 backdrop-blur-md">
+            <div className="border border-bone/15 bg-ink/92 p-4">
               {sent ? (
                 <div role="status">
                   <p className="mono text-mag">Request noted</p>
@@ -337,7 +486,7 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
           <button
             onClick={() => {
               onJump((index - 1 + LEAVES.length) % LEAVES.length)
-              setX(50)
+              reset()
             }}
             aria-label="Previous plate"
             className="hidden h-10 w-10 shrink-0 items-center justify-center border border-bone/25 text-bone/70 hover:border-bone hover:text-bone sm:flex"
@@ -350,7 +499,7 @@ export default function Stage({ index, onAdvance, onJump, reduced }: Props) {
                 key={l.id}
                 onClick={() => {
                   onJump(i)
-                  setX(50)
+                  reset()
                 }}
                 aria-current={i === index}
                 className={`mono-sm shrink-0 px-2 py-2 ${
