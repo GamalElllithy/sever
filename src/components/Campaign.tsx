@@ -8,7 +8,7 @@ export default function Campaign() {
         <div className="mx-auto max-w-page py-20 md:py-32">
           <SectionHead num="03" label="Campaign" note="Issue 01, plates 01–05" />
           <div className="mt-8 flex flex-col justify-between gap-6 md:mt-10 md:flex-row md:items-end">
-            <h2 className="display max-w-[18ch] text-[clamp(2.2rem,5vw,4rem)]">
+            <h2 className="display max-w-[18ch] text-[clamp(2.8rem,6.8vw,5.8rem)]">
               Shot at the edge <em className="display-i text-maglt">of the walk.</em>
             </h2>
             <p className="body-copy max-w-[34ch] text-sm" data-reveal>
@@ -42,7 +42,7 @@ export default function Campaign() {
       {/* grid of plates */}
       <div className="mx-auto max-w-page px-5 py-14 md:px-10 md:py-24">
         <div className="grid gap-8 md:grid-cols-12 md:gap-6">
-          <figure className="plate md:col-span-7" data-reveal>
+          <figure className="plate md:-ml-8 md:col-span-8" data-reveal>
             <div className="overflow-hidden bg-ink2 clip-c">
               <img
                 src={CAMPAIGN[0].src}
@@ -59,7 +59,7 @@ export default function Campaign() {
             </figcaption>
           </figure>
 
-          <figure className="plate md:col-span-5 md:mt-28" data-reveal>
+          <figure className="plate md:col-span-5 md:mt-44" data-reveal>
             <div className="overflow-hidden bg-ink2">
               <img
                 src={CAMPAIGN[1].src}

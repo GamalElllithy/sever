@@ -13,7 +13,7 @@ export default function Materials() {
       <div className="mx-auto max-w-page">
         <SectionHead num="06" label="Material" note="Four of the house's fabrics" />
         <div className="mt-8 flex flex-col justify-between gap-6 md:mt-10 md:flex-row md:items-end">
-          <h2 className="display max-w-[22ch] text-[clamp(2rem,4.4vw,3.4rem)]">
+          <h2 className="display max-w-[22ch] text-[clamp(2.4rem,5.8vw,4.8rem)]">
             Four materials. <em className="display-i text-maglt">Nothing decorative.</em>
           </h2>
           <p className="body-copy max-w-[34ch] text-sm">

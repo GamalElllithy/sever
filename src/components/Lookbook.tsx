@@ -17,7 +17,7 @@ export default function Lookbook() {
       <div className="mx-auto max-w-page px-5 md:px-10">
         <SectionHead num="05" label="In Motion" note="Ten plates, drag to travel" />
         <div className="mt-8 flex flex-col justify-between gap-6 md:mt-12 md:flex-row md:items-end">
-          <h2 className="display max-w-[20ch] text-[clamp(2.2rem,5vw,4rem)]">
+          <h2 className="display max-w-[20ch] text-[clamp(2.8rem,6.6vw,5.6rem)]">
             Ten frames <em className="display-i text-maglt">between the fittings.</em>
           </h2>
           <div className="flex items-center gap-2">

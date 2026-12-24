@@ -40,7 +40,7 @@ export default function Cover() {
             <div className="w-full">
               <h1 className="text-bone" data-hero-line>
                 <span className="block overflow-hidden">
-                  <Wordmark className="text-[clamp(3.4rem,17.5vw,15.5rem)]" />
+                  <Wordmark className="text-[clamp(3.6rem,19.5vw,17.5rem)]" />
                 </span>
               </h1>
               <div className="mt-5 h-px w-full origin-left bg-mag" data-hero-rule />

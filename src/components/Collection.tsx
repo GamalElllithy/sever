@@ -35,7 +35,7 @@ export default function Collection({ wish, onWish, onQuick }: Props) {
         <SectionHead num="04" label="The Cut List" note="Six pieces, concept prices" />
 
         <div className="mt-8 flex flex-col justify-between gap-6 md:mt-12 md:flex-row md:items-end">
-          <h2 className="display text-[clamp(2.2rem,5vw,4rem)]">
+          <h2 className="display text-[clamp(2.8rem,6.4vw,5.4rem)]">
             Collection 01 <em className="display-i text-maglt">— six cuts</em>
           </h2>
           <p className="body-copy max-w-[36ch] text-sm">
@@ -87,7 +87,7 @@ export default function Collection({ wish, onWish, onQuick }: Props) {
             return (
               <article
                 key={p.id}
-                className={`plate group relative col-span-1 ${i % 3 === 1 ? 'md:mt-14' : i % 3 === 2 ? 'md:mt-6' : ''}`}
+                className={`plate group relative col-span-1 ${i % 3 === 1 ? 'md:mt-16' : i % 3 === 2 ? 'md:mt-6' : ''} ${i === 3 ? 'md:-rotate-[1.2deg]' : ''}`}
                 data-reveal
               >
                 <button

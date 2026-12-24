@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Nav from './components/Nav'
 import Cover from './components/Cover'
 import Manifesto from './components/Manifesto'
+import CutReveal from './components/CutReveal'
 import Atelier from './components/Atelier'
 import Campaign from './components/Campaign'
 import Collection from './components/Collection'
@@ -194,6 +195,20 @@ export default function App() {
       <main>
         <Cover />
         <Manifesto />
+        <section id="cut-it" className="relative py-14 md:py-24">
+          <div className="mx-auto mb-8 flex max-w-page items-end justify-between px-5 md:mb-10 md:px-10">
+            <h2 className="display text-[clamp(2.4rem,7vw,6rem)] leading-[0.86]">
+              Cut it <em className="display-i text-maglt">yourself.</em>
+            </h2>
+            <p className="mono-sm hidden max-w-[20ch] text-right text-bonedim md:block">
+              One diagonal, in your hand. Everything left of it is the house.
+            </p>
+          </div>
+          <CutReveal
+            src="images/campaign-03.jpg"
+            alt="Runway: a model in a lilac ruffled mini dress and platform shoes, dark theatre behind."
+          />
+        </section>
         <Atelier />
         <Campaign />
         <Collection wish={wish} onWish={toggleWish} onQuick={setQuick} />

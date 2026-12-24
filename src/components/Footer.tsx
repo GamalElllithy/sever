@@ -56,7 +56,7 @@ export default function Footer() {
 
         <div className="mt-14 overflow-hidden md:mt-20">
           <div className="flex items-end justify-between">
-            <Wordmark className="text-[clamp(3.5rem,16vw,13rem)] text-bone/95" />
+            <Wordmark className="text-[clamp(3.5rem,17.5vw,14.5rem)] text-bone/95" />
             <a href="#top" className="mono-sm mb-4 hidden text-bonedim hover:text-bone md:block">
               Top ↑
             </a>

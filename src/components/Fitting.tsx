@@ -29,7 +29,7 @@ export default function Fitting() {
 
         <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-6">
-            <h2 className="display text-[clamp(2.4rem,5.4vw,4.4rem)]">
+            <h2 className="display text-[clamp(2.9rem,6.6vw,5.6rem)]">
               <Mask>Reserve</Mask>
               <Mask>a fitting.</Mask>
             </h2>
