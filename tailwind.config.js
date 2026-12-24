@@ -4,13 +4,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#0A0A0B',
-        ink2: '#121214',
-        ink3: '#1A1A1D',
-        bone: '#EFE9DE',
-        bonedim: '#9C968C',
-        mag: '#E4007C',
-        maglt: '#FF3E9E',
+        ink: '#F1EADE',
+        ink2: '#E7DFD1',
+        ink3: '#DCD2C2',
+        bone: '#171410',
+        bonedim: '#6E655A',
+        mag: '#C4401A',
+        maglt: '#A8330F',
       },
       fontFamily: {
         display: ['"Instrument Serif"', 'Georgia', 'serif'],

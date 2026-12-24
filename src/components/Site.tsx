@@ -15,6 +15,7 @@ const NAV: [string, string][] = [
   ['campaign', 'Campaign'],
   ['pieces', 'Pieces'],
   ['lookbook', 'Lookbook'],
+  ['film', 'Film'],
   ['atelier', 'Atelier'],
   ['material', 'Material'],
   ['fitting', 'Fitting'],
@@ -36,6 +37,20 @@ function Reveal({ children, className = '' }: { children: React.ReactNode; class
   return (
     <div ref={ref} className={`reveal ${on ? 'is-in' : ''} ${className}`}>
       {children}
+    </div>
+  )
+}
+
+function Marquee({ text, tone = 'paper' }: { text: string; tone?: 'paper' | 'red' | 'ink' }) {
+  return (
+    <div className={`marquee-band ${tone === 'red' ? 'is-red' : tone === 'ink' ? 'is-ink' : ''}`} aria-hidden="true">
+      <div className="marquee-track">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className="marquee-item">
+            {text} <em>◆</em>
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
@@ -145,6 +160,29 @@ export default function Site() {
   const [err, setErr] = useState<string | null>(null)
 
   useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'))
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const vh = window.innerHeight
+      for (const el of els) {
+        const r = el.getBoundingClientRect()
+        const p = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.72)))
+        el.style.setProperty('--p', p.toFixed(3))
+      }
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+
+  useEffect(() => {
     document.body.style.overflow = detail ? 'hidden' : ''
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDetail(null)
     window.addEventListener('keydown', onKey)
@@ -153,7 +191,7 @@ export default function Site() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-bone/10 bg-ink/85">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-bone/15 bg-ink">
         <div className="mx-auto flex max-w-page items-center justify-between px-5 py-3 md:px-10">
           <a href="#top" className="mono text-bone">
             SÉVER
@@ -173,23 +211,29 @@ export default function Site() {
 
       {/* cover */}
       <section id="top" className="relative flex h-[100svh] min-h-[560px] items-end overflow-hidden">
-        <img
-          src="images/cover.jpg"
-          alt="A model in black, lit from the side."
-          className="absolute inset-0 h-full w-full object-cover grayscale contrast-[1.05] brightness-[0.9]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/20" />
+        <div className="absolute inset-0 overflow-hidden">
+          <img
+            data-parallax
+            src="images/cover.jpg"
+            alt="A model in black, lit from the side."
+            className="h-full w-full object-cover"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#171410]/90 via-[#171410]/30 to-transparent" />
         <div className="relative z-10 mx-auto w-full max-w-page px-5 pb-16 md:px-10 md:pb-20">
-          <p className="mono mb-3 text-mag">Issue 01 — The First Cut · AW 26</p>
-          <h1 className="display leading-[0.8] text-[clamp(3.4rem,15vw,13rem)]">SÉVER</h1>
-          <p className="body-copy mt-5 max-w-[38ch]">
+          <p className="mono mb-3 text-[#F0A184]">Issue 01 — The First Cut · AW 26</p>
+          <h1 className="display leading-[0.8] text-ink text-[clamp(4rem,20vw,18rem)]">SÉVER</h1>
+          <p className="mt-5 max-w-[38ch] text-[15px] leading-relaxed text-[#E7DFD1]">
             Six pieces, one diagonal. Cut once, never adjusted.
           </p>
-          <a href="#manifesto" className="mono mt-8 inline-flex items-center gap-2 text-bone">
+          <a href="#manifesto" className="mono mt-8 inline-flex items-center gap-2 text-ink">
             Scroll <ArrowRight size={14} />
           </a>
         </div>
       </section>
+
+      <Marquee text="Six pieces, one diagonal" />
+      <Marquee text="Cut once, never adjusted" tone="red" />
 
       {/* manifesto */}
       <section id="manifesto" className="mx-auto max-w-page px-5 py-20 md:px-10 md:py-32">
@@ -205,12 +249,14 @@ export default function Site() {
             </p>
           </div>
           <figure className="md:col-span-5">
-            <img
-              src="images/portrait-plinth.jpg"
-              alt="A model seated on a plinth, one knee up."
-              loading="lazy"
-              className="aspect-[4/5] w-full object-cover grayscale"
-            />
+            <div className="overflow-hidden">
+              <img
+                data-parallax
+                src="images/portrait-plinth.jpg"
+                alt="A model seated on a plinth, one knee up."
+                className="reveal-photo aspect-[4/5] w-full object-cover"
+              />
+            </div>
             <figcaption className="mono-sm mt-3 text-bonedim">Plinth — studio, one light</figcaption>
           </figure>
         </Reveal>
@@ -314,6 +360,18 @@ export default function Site() {
         </div>
       </section>
 
+      {/* film */}
+      <section id="film" className="film-wrap h-[62vh] min-h-[380px] md:h-[86vh]">
+        <video autoPlay muted loop playsInline poster="film-poster.jpg" aria-label="Campaign film, looped">
+          <source src="film.mp4" type="video/mp4" />
+        </video>
+        <div className="film-line">
+          <p className="mono">Film — Issue 01, cut in camera</p>
+          <p className="mono-sm">Looping · silent</p>
+        </div>
+      </section>
+      <Marquee text="The last second backstage" />
+
       {/* atelier */}
       <section id="atelier" className="mx-auto max-w-page px-5 py-20 md:px-10 md:py-32">
         <SectionHead num="06" label="Atelier" note="Rue de la Coupe" />
@@ -334,7 +392,7 @@ export default function Site() {
                   src={`images/${s}`}
                   alt="The atelier: table, rail, and work in progress."
                   loading="lazy"
-                  className="aspect-[4/5] w-full object-cover grayscale"
+                  className="aspect-[4/5] w-full object-cover"
                 />
               </figure>
             ))}
@@ -445,7 +503,7 @@ export default function Site() {
           <button className="absolute inset-0 cursor-default" aria-label="Close" onClick={() => setDetail(null)} />
           <div className="relative z-10 max-h-[92vh] w-full max-w-4xl overflow-y-auto border border-bone/15 bg-ink">
             <div className="grid md:grid-cols-2">
-              <img src={detail.img} alt={`${detail.name} — ${detail.note}`} className="h-64 w-full object-cover grayscale md:h-full" />
+              <img src={detail.img} alt={`${detail.name} — ${detail.note}`} className="h-64 w-full object-cover md:h-full" />
               <div className="p-6 md:p-8">
                 <div className="flex items-start justify-between">
                   <div>
